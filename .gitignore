@@ -1,0 +1,21 @@
+# DuckDB (lives in olist-data-platform, not here)
+*.duckdb
+
+# Notebook outputs
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
