@@ -1,117 +1,100 @@
-# Olist Marketplace — Product Analytics
+# olist-product-analytics
 
-End-to-end product analytics project on the [Olist Brazilian e-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), covering customer segmentation, engagement metrics, experiment design, and regional product health analysis.
+Product analytics on the [Olist Brazilian e-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce):
+- customer segmentation
+- engagement and retention
+- the design of an A/B test
+- regional delivery health
 
-Built on top of the data mart produced by [olist-data-platform](https://github.com/guiarpi/olist-data-platform) — a dbt + DuckDB ELT pipeline. The two repos together demonstrate the full analytics stack: raw ingestion → data modelling → business insight.
+It runs on the marts built by [olist-data-platform](https://github.com/guiarpi/olist-data-platform)
+(dbt + DuckDB). Every notebook is executed and committed with its outputs, so you can read the results
+on GitHub without running anything.
 
----
+## Notebooks
 
-## What this project covers
-
-| Notebook | Analysis | Skills demonstrated |
+| Notebook | Question | Methods |
 |---|---|---|
-| `01-customer-segmentation` | RFM segmentation, lifecycle profiling, opportunity sizing | Behavioural segmentation, matplotlib, business narrative |
-| `02-engagement-metrics` | Monthly active buyers, repeat purchase rate, cohort retention, stickiness | Time-series aggregation, cohort analysis, engagement metric design |
-| `03-experiment-design` | A/B test design, power analysis, sample size calculation, decision criteria | Hypothesis formulation, statistical power, experiment documentation |
-| `04-geographic-analysis` | Regional delivery health, supply-side coverage, priority matrix | Multi-metric scoring, geographic segmentation, prioritisation frameworks |
-
----
-
-## How this complements [GA4 Funnel Analysis](https://github.com/guiarpi/funnel-analysis)
-
-The GA4 project covers session-scoped funnels, cohort retention, device segmentation, and AI-generated briefs on BigQuery. This project covers what GA4 cannot:
-
-| Capability | GA4 project | This project |
-|---|---|---|
-| Funnel analysis | ✅ | — |
-| Cohort retention (time-based) | ✅ | ✅ (order-frequency dimension added) |
-| User segmentation (behavioural) | — | ✅ RFM with lifecycle labels |
-| Repeat purchase & stickiness | — | ✅ |
-| A/B test experiment design | Identifies *what* to test | ✅ Designs *how* to test it with power analysis |
-| Supply-side / seller analytics | — | ✅ |
-| Geographic / regional analysis | — | ✅ |
-
-Together the two projects cover the full product analytics skill set expected at a mid-level Product Analyst or Senior Data Analyst role.
-
----
+| [01-customer-segmentation](01-customer-segmentation.ipynb) | Who holds the value, and does a bad first experience stop customers coming back? | RFM segments (repeat vs one-time first), two-proportion tests with CIs, opportunity sizing |
+| [02-engagement-metrics](02-engagement-metrics.ipynb) | How often do customers come back, and when? | Monthly active buyers, repeat rate, time between orders, monthly cohort retention |
+| [03-experiment-design](03-experiment-design.ipynb) | How would we test a second-order nudge, and can we afford to? | Forward-looking baseline, MDE from break-even, power analysis, hash-based randomisation, SRM check, CI-based decision rule |
+| [04-geographic-analysis](04-geographic-analysis.ipynb) | Where does delivery break, and why? | Order-weighted state metrics, weighted correlations, seller footprint, priority matrix |
 
 ## Key findings
 
-*(Fill in once notebooks are run — structure below)*
+**Customers (01, 02)**
+- **97% of customers buy once.** Repeat buyers are 2,801 people: 3.0% of customers and 5.6% of spend.
+  Only 2.16% ordered on two separate days, and orders per active buyer is 1.01 in every month.
+- **The value sits with one-time buyers.** `recent_one_time` holds 38.5% of all spend and
+  `lapsed_high_value` 27.5%. The sharpest target is 14,413 recent, high-spend one-time buyers.
+- **A bad first experience isn't why they don't return.** A late first order goes with a 90-day return rate
+  of 1.02% vs 1.32%, and a 1–2 star first review with 1.02% vs 1.34% (95% CI −0.52 to −0.09 pp). These are
+  real but small effects on a tiny base. Better delivery alone won't create repeat buyers.
+- **Real returns take a median 69 days.** That excludes the 28.5% of "next orders" that are same-day split
+  checkouts. 56.5% of real returns happen within 90 days. Month-1 cohort return is 0.48%, and retention stays
+  flat near zero: the repeat habit never forms.
 
-**Customer segmentation**
-- X% of customers are at-risk (previously loyal, now lapsing) — representing R$ Y in at-risk revenue
-- Lost segment is Z% of customers but only W% of revenue — retention budget should prioritise at-risk, not lost
-- Champions have significantly higher review scores, confirming delivery experience drives loyalty
+**Experiment design (03)**
+- **Baseline:** 1.30% of first-time buyers place a second order within 90 days.
+- **Break-even:** an extra second order is worth R$ 22.28 at an *assumed* 15% margin.
+  - A reminder email breaks even at **+17%** relative lift.
+  - A R$ 10 voucher needs **+113%**, because it is also paid to customers who would have ordered anyway.
+- **Feasibility is the finding.** Detecting the reminder's break-even lift needs **68,202 customers**. That's
+  more than today's 36,141-customer pool, or about 11 months of new first-time buyers. The brief lays out the
+  options and fixes a CI-based decision rule before launch.
 
-**Engagement**
-- Overall repeat purchase rate: X% (benchmark: 25–35% for mid-tier e-commerce)
-- Median inter-order interval: Y days — this defines the optimal re-engagement window
-- Month-1 cohort return rate: Z%
+**Geography (04)**
+- **Lateness tracks transit time, not distance as such.**
+  - Actual transit time is the strongest correlate of a state's late rate (weighted r = 0.81).
+  - MG and PR get about 85% of their orders from other states and are still on time (4–4.6%).
+  - Outside São Paulo, states whose estimated dates leave less slack are later (r = −0.74): the promise isn't
+    calibrated to the lane.
+- **Six big, late states hold 41.8% of all late orders:** RJ, SC, BA, ES, PE and CE.
+- **Sellers' own late rates are similar wherever they're based** (SP 7.2%, RJ 7.1%). The regional gap is in
+  where orders travel to.
+- **States that score late score lower** (weighted r = −0.96 between state late rate and average review).
 
-**Experiment design**
-- At-risk pool of N customers supports a test with 5pp MDE at α=0.05, power=0.80
-- Required sample: N per group — feasible / requires accumulation (fill in once run)
+## Definitions
 
-**Geographic**
-- States with highest late delivery rate: [list from notebook]
-- Strong negative correlation between late delivery rate and review score (r = X)
-- [N] states are in the "Fix urgently" quadrant — high order volume, high late rate
+These follow [olist-data-platform](https://github.com/guiarpi/olist-data-platform#metric-definitions):
+- **Customer:** a real person (`customer_unique_id`).
+- **GMV:** items + freight.
+- **Late:** delivered on a day after the estimated date.
+- **Rates are order-weighted.** The national late rate is 6.77% of delivered orders, not an average of states.
+- **Second order:** a delivered order placed on a *later day* than the first. Same-day orders are split
+  checkouts of one basket.
 
----
+## Run it
 
-## Setup
-
-### Prerequisites
-- Python 3.9+
-- [olist-data-platform](https://github.com/guiarpi/olist-data-platform) with dbt run completed (produces `data/olist.duckdb`)
-
-### Install dependencies
+Requires a built [olist-data-platform](https://github.com/guiarpi/olist-data-platform) checkout (`dbt build`
+produces `data/olist.duckdb`). By default the notebooks look for it next to this repo; set `OLIST_DB_PATH`
+to point elsewhere.
 
 ```bash
 git clone https://github.com/guiarpi/olist-product-analytics.git
 cd olist-product-analytics
-
-python -m venv .venv
-source .venv/bin/activate
-
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+
+# execute all notebooks in place (regenerates outputs and plots/)
+jupyter nbconvert --to notebook --execute --inplace 0*.ipynb
 ```
 
-### Configure the DuckDB path
+## Roadmap
 
-Each notebook has a `DB_PATH` variable at the top. Update to point at your local DuckDB file:
+- **CI** that executes the notebooks against the platform's sample data on every push.
+- **Survival analysis** of time to second order (Kaplan-Meier), to replace the fixed 90-day window.
+- **Uplift targeting:** once an experiment has run, model who responds, rather than treating every
+  one-time buyer alike.
+- **Lane-level delivery estimates:** predict transit time per seller-state → customer-state lane and compare
+  it with Olist's promise.
 
-```python
-DB_PATH = '../olist-data-platform/data/olist.duckdb'   # adjust relative path if needed
-```
+## Olist portfolio
 
-### Run notebooks in order
-
-```
-01-customer-segmentation.ipynb
-02-engagement-metrics.ipynb
-03-experiment-design.ipynb      # depends on outputs from 01 and 02
-04-geographic-analysis.ipynb
-```
-
----
-
-## Skills demonstrated
-
-| Area | Specifics |
+| Repo | What it is |
 |---|---|
-| **Product Analytics** | RFM segmentation, cohort retention, engagement metrics, stickiness |
-| **Experiment Design** | Hypothesis formulation, MDE reasoning, power analysis, decision criteria |
-| **SQL** | Window functions, CTEs, percentile computation, multi-table joins in DuckDB |
-| **Python** | pandas, scipy, matplotlib, seaborn |
-| **Business Communication** | Opportunity sizing, priority matrices, actionable recommendations |
-| **Data Engineering** | Queries dbt-modelled mart layer — end-to-end stack awareness |
+| [olist-data-platform](https://github.com/guiarpi/olist-data-platform) | ELT pipeline and dbt project (DuckDB) that builds the marts |
+| [olist-data-governance](https://github.com/guiarpi/olist-data-governance) | Data contracts, generated dictionary, quality scorecard, LGPD privacy notes |
+| [olist-business-case](https://github.com/guiarpi/olist-business-case) | Seller growth case study: SQL, deck, executive summary, dashboard |
+| **olist-product-analytics** | This repo: segmentation, engagement, experiment design, geography |
 
----
-
-## Related projects
-
-- [olist-data-platform](https://github.com/guiarpi/olist-data-platform) — ELT pipeline + dbt models that power this analysis
-- [funnel-analysis](https://github.com/guiarpi/funnel-analysis) — GA4 BigQuery funnel analysis with cohort retention and AI product brief
-- [Fraud Detection](https://github.com/guiarpi/Fraud-Detection) — rule-based + ML fraud detection pipeline
+Also see [funnel-analysis](https://github.com/guiarpi/funnel-analysis), a GA4 funnel and cohort analysis on BigQuery.
