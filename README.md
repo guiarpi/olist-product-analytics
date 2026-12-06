@@ -1,3 +1,5 @@
+**Part 4 of 6 in the [Olist data portfolio](https://guiarpi.github.io/olist-portfolio/)** · [Platform](https://github.com/guiarpi/olist-data-platform) → [Governance](https://github.com/guiarpi/olist-data-governance) → [Business case](https://github.com/guiarpi/olist-business-case) → **Product analytics** → Power BI (in progress) → [Overview](https://guiarpi.github.io/olist-portfolio/)
+
 # olist-product-analytics
 
 Product analytics on the [Olist Brazilian e-commerce dataset](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce):
@@ -88,13 +90,22 @@ jupyter nbconvert --to notebook --execute --inplace 0*.ipynb
 - **Lane-level delivery estimates:** predict transit time per seller-state → customer-state lane and compare
   it with Olist's promise.
 
+## See also
+
+[ga4-product-analytics](https://github.com/guiarpi/ga4-product-analytics): a funnel and retention study on Google's public GA4 BigQuery export.
+
 ## Olist portfolio
 
-| Repo | What it is |
-|---|---|
-| [olist-data-platform](https://github.com/guiarpi/olist-data-platform) | ELT pipeline and dbt project (DuckDB) that builds the marts |
-| [olist-data-governance](https://github.com/guiarpi/olist-data-governance) | Data contracts, generated dictionary, quality scorecard, LGPD privacy notes |
-| [olist-business-case](https://github.com/guiarpi/olist-business-case) | Seller growth case study: SQL, deck, executive summary, dashboard |
-| **olist-product-analytics** | This repo: segmentation, engagement, experiment design, geography |
+| Part | Repo | What it is |
+|---|---|---|
+| 1 | [olist-data-platform](https://github.com/guiarpi/olist-data-platform) | ELT pipeline and dbt project (DuckDB) that builds the marts |
+| 2 | [olist-data-governance](https://github.com/guiarpi/olist-data-governance) | Data contracts enforced in CI, generated dictionary, quality scorecard, LGPD privacy notes |
+| 3 | [olist-business-case](https://github.com/guiarpi/olist-business-case) | Seller growth case study: SQL, deck, executive summary, [live dashboard](https://guiarpi.github.io/olist-business-case/deck/dashboard.html) |
+| 4 | **olist-product-analytics** (this repo) | Segmentation, engagement, A/B test design, regional delivery |
+| 5 | Power BI dashboard | Power BI dashboard on the same marts (in progress) |
+| 6 | [olist-portfolio](https://github.com/guiarpi/olist-portfolio) | [Landing page](https://guiarpi.github.io/olist-portfolio/): how the projects connect and what they found |
 
-Also see [funnel-analysis](https://github.com/guiarpi/funnel-analysis), a GA4 funnel and cohort analysis on BigQuery.
+## License
+
+Code: MIT (see [LICENSE](LICENSE)). The Olist dataset and data derived from it are under the dataset's license,
+[CC BY-NC-SA 4.0](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
